@@ -55,7 +55,13 @@ make_source_script() {  # <mode> <dir> -> path of the batch script
   local mode="$1" d="$2" run="rrhop.$$.$1" early=""
   [[ "$mode" == early ]] && early='bash \$RRS set queue_mode early; bash \$RRS set early_lead_seconds 3600;'
   mkdir -p "$d/bin" "$d/cfg/sessions" "$d/cfg/projects/p" "$d/slurm"
-  cp "$(command -v sleep)" "$d/bin/claude"
+  # A script, not a copy of sleep: see make_fake_claude in lib.sh.
+  cat > "$d/bin/claude" <<'FC'
+#!/bin/bash
+trap 'kill $! 2>/dev/null; exit 0' TERM HUP INT
+sleep "${1:-3600}" & wait $!
+FC
+  chmod +x "$d/bin/claude"
   cat > "$d/bin/recorder" <<REC
 #!/bin/bash
 out="$d/launch.\$(hostname -s).\$\$"

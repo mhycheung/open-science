@@ -86,11 +86,24 @@ SC
   chmod +x "$STUB"/squeue "$STUB"/sbatch "$STUB"/scancel
   export PATH="$STUB:$PATH"
   [[ "$(command -v sbatch)" == "$STUB/sbatch" ]] || { echo "stub sbatch not first on PATH; refusing to run"; exit 1; }
-  # A process genuinely named `claude` (a copy of sleep), so the liveness gate is
-  # exercised for real rather than stubbed.
-  cp "$(command -v sleep)" "$TMP/bin/claude"
+  # A process genuinely named `claude`, so the liveness gate is exercised for real
+  # rather than stubbed.
+  make_fake_claude "$TMP/bin/claude"
   # A shell named `claude`: an ancestor with that name marks its children as agents.
   cp "$(command -v bash)" "$TMP/bin/claudeshell"; mkdir -p "$TMP/bin/as"; cp "$(command -v bash)" "$TMP/bin/as/claude"
+}
+
+# A script named `claude` that sleeps for its first argument: ps reports a script's
+# own name as the process name. Not a copy of sleep: where sleep is a link to a
+# multi-call coreutils binary (uutils, the default from Ubuntu 25.10), the copy
+# picks its utility by its own name and fails to run as `claude`.
+make_fake_claude() {  # <path>
+  cat > "$1" <<'FC'
+#!/bin/bash
+trap 'kill $! 2>/dev/null; exit 0' TERM HUP INT
+sleep "${1:-3600}" & wait $!
+FC
+  chmod +x "$1"
 }
 
 # job <id> <STATE> [LEFT] [TOTAL]
