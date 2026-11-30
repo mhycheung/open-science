@@ -39,7 +39,9 @@ dispatch names one explicitly.
 | `literature` | read a source and judge it; find which section supports a claim |
 | `text` | mechanical work on text: find a string, extract a table, assemble a document |
 
-The model behind each tier is set in its file; change it to the models you have.
+The model behind each tier is set in its file; change it to the models you have. A tier
+set to a specific model uses that model; where a dispatch names only a model family, R08
+applies.
 
 <!-- opsci:context -->
 ## Sessions

@@ -11,6 +11,9 @@ layout 1) and the framework's, in order, before it applies the other template ch
 
 ## Unreleased
 
+- Template rule R08: a model named only by its family (`opus`, `sol`) means the newest
+  available version of that family, unless the user names a version or configuration sets one
+  for that family. The Dispatch tiers sections of `CLAUDE.md` and `config/codex.md` point to it.
 - Deliverables: a result whose header has `deliverable: true` (all its `artifacts`) or
   `deliverable: [paths]` (some of them) is something the project delivers, such as a talk
   deck or a living list of sources. `opsci map build` lists each deliverable once, with its
